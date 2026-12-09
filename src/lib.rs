@@ -396,6 +396,31 @@ export!(RustParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        RustParser::process(source.to_string(), "rust".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        RustParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("example.rs", "", "rust"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "rust",
+        language_ids: ["rust"],
+        samples: [
+            &RustParser::example("rust".to_string()).old,
+            &RustParser::example("rust".to_string()).new,
+        ],
+        exported_grammar_id: RustParser::grammar_id,
+        exported_language_ids: RustParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
